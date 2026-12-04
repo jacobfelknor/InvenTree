@@ -50,7 +50,7 @@ Some models record named *events* in the audit log, in addition to field changes
 
 - **Event type** - The type of event (displayed in place of the action in the audit log table)
 - **Notes** - Optional notes provided by the user when the event was recorded
-- **Deltas** - Additional information about the event, such as quantities or references to related objects. References to related objects are recorded as they were at the time of the event.
+- **Deltas** - Additional event-specific information, such as quantities added/removed or references to related objects. References to related objects are recorded as they were at the time of the event.
 
 An event may be recorded even if no fields of the item were changed.
 
@@ -58,6 +58,14 @@ For example, stock operations (such as moving, counting or shipping stock) are r
 
 !!! warning "Disabling the Audit Log"
     Events are recorded in the audit log, and are subject to the same settings as all other audit entries. If the audit log is disabled, events are **not** recorded - this includes **all stock tracking history**.
+
+### Entry Data Model (`changes`, `deltas`, and `context`)
+
+Each `AuditLogEntry` records up to three distinct kinds of structured data, each with a clear responsibility:
+
+- **`changes`** — Field-level diffs (`[old, new]` pairs) captured when a model is created, updated, or deleted. For models that support [custom states](./custom_states.md), changes to a custom status key always include the paired logical status field so every status transition is self-contained. In Python, `entry.get_status_transition()` returns the effective `(old, new)` status code tuple (or `None` if status did not change). In the API (`changes_detail=true`) and the *History* panel, the logical and custom status fields are merged into a single status change entry displayed with colored status badges.
+- **`deltas`** (`entry.deltas` / API `deltas`) — Event-specific metadata and snapshots of related objects (such as an associated order or parent stock item) recorded against a named event. Fields already present in `changes` are omitted from `deltas` to avoid duplication.
+- **`context`** (`entry.context` / API `context`) — Point-in-time snapshots of key fields declared on a model via `AUDIT_CONTEXT_FIELDS` (or `get_audit_context()`). Unlike `changes` and `deltas`, context fields are always recorded on every entry (`CREATE`, `UPDATE`, and `DELETE`) regardless of whether the field itself changed. For example, `StockItem` snapshots `quantity` on every audit entry so historical state transitions retain the exact stock quantity at the time of the change.
 
 ### Viewing Change History
 

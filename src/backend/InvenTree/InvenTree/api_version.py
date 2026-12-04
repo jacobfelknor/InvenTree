@@ -1,10 +1,14 @@
 """InvenTree API version information."""
 
 # InvenTree API version
-INVENTREE_API_VERSION = 590
+INVENTREE_API_VERSION = 591
 """Increment this API version number whenever there is a significant change to the API that any clients need to know about."""
 
 INVENTREE_API_TEXT = """
+
+v591 -> 2026-12-04
+    - Adds "context" field to AuditLogEntry API responses for point-in-time field snapshots (e.g. StockItem quantity)
+    - Merges custom status changes into a single "status" change detail row with "status_class" and display labels
 
 v590 -> 2026-12-02 : https://github.com/inventree/InvenTree/pull/13437
     - Add notes to the search field for AuditLog list endpoint

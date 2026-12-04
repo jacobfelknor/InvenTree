@@ -32,6 +32,11 @@ Each stock tracking event records a specific *type*, indicating which operation 
 
 Stock tracking events are recorded in the [audit log](../concepts/audit.md), along with any other changes made to a stock item. Each event records the user who performed the action, any notes provided, and additional information about the event (such as the quantity added or removed, or the order which the item was received against).
 
+In addition:
+
+- **Status transitions** — Changing a stock item's status (including [custom stock statuses](./status.md)) is consistently recorded as an `UPDATE` audit entry with the previous and new status codes, including when splitting stock during a partial transfer or transferring stock with merge enabled. In the *History* panel, status transitions are rendered as a single `Status` entry with colored badges for both built-in and custom statuses.
+- **Quantity snapshots** — Every `StockItem` audit entry records the item's quantity at the time of the entry in `context` (`entry.context['quantity']`), so status transitions and other non-quantity edits always retain the historical stock quantity.
+
 !!! warning "Audit Log Required"
     Stock tracking history is recorded in the audit log. If the audit log is disabled (via the `Enable Audit Log` system setting), **no stock tracking history is recorded**. Refer to the [audit log documentation](../concepts/audit.md#settings) for more information.
 
